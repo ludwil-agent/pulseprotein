@@ -78,3 +78,18 @@ real key, accounts/sync hosting, and whatever testers ask for most.
   → watch swap reply → healthy praise → health question → diary badges →
   meals estimate badge → PT badge), screenshot checked, no page errors.
 - Version 0.2.0. License/NOTICE unchanged.
+
+## 2026-12-26 — Expanded food & drink database: 224 → 605 ✅
+- Wilson asked to include every food and drink possible. Added 381 items:
+  more meat cuts, poultry, fish/seafood (tambaqui, pirarucu, crab, lobster,
+  sushi, temaki, ceviche), cheeses, grains/breads/pasta, legumes, vegetables,
+  fruits, nuts/seeds, Brazilian dishes and snacks, fast food, sweets, and
+  96 drinks/liquids total (juices, sodas, coffees, teas, energy drinks,
+  alcohol, shakes, plant milks) plus supplements (whey isolate, casein,
+  plant protein...). Values approximate per 100g/ml, TACO/USDA line.
+- Every item categorized 💚 healthy / ⚠️ watch; 171 watch foods point to a
+  healthier swap. Aliases in EN/PT/ES; quantities g/oz/lb/cups/spoons/dozen.
+- Same 605-item base applied to the private Brazilian counterpart and
+  packaged for its mobile app. Tests: 36/36 automated + simulated
+  conversations in EN/PT/ES (sushi + energy drink, tambaqui, caipirinha).
+- Version 0.3.0. License/NOTICE unchanged.

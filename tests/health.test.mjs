@@ -92,3 +92,16 @@ test('stock purchases carry the category but no swap lecture', () => {
   assert.equal(actions[0].health, 'watch');
   assert.doesNotMatch(reply, /watch/);
 });
+
+test('expanded database: 605 foods and drinks, all categorized (2026-12-26)', () => {
+  assert.equal(FOODS.length, 605);
+  assert.ok(FOODS.filter((f) => f.liquid).length >= 90, 'drinks/liquids covered');
+  for (const name of ['sushi', 'energy drink', 'red wine', 'whey isolate', 'tambaqui', 'açaí com granola', 'suco de maracujá', 'bebida energetica']) {
+    assert.ok(findFood(name), `knows ${name}`);
+  }
+  const energy = estimateFood('a can of energy drink');
+  assert.equal(energy.health, 'watch');
+  assert.equal(energy.alternative, 'coffee');
+  const { actions } = mimiReply('I ate 6 sushi', state());
+  assert.ok(actions[0].protein > 0);
+});

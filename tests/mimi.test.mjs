@@ -229,10 +229,10 @@ test('any other question: humor steering to protein, no logging', () => {
 
 test('unknown food still logs; estimateFood returns null', () => {
   assert.equal(estimateFood('astronaut food'), null);
-  const { actions } = mimiReply('I ate sushi', state());
+  const { actions } = mimiReply('I ate astronaut food', state());
   assert.equal(actions.length, 1);
   assert.equal(actions[0].type, 'log');
-  assert.equal(actions[0].name, 'sushi');
+  assert.equal(actions[0].name, 'astronaut food');
   assert.equal(actions[0].protein, 0);
 });
 
