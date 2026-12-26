@@ -93,10 +93,10 @@ test('stock purchases carry the category but no swap lecture', () => {
   assert.doesNotMatch(reply, /watch/);
 });
 
-test('expanded database: 605 foods and drinks, all categorized (2026-12-26)', () => {
-  assert.equal(FOODS.length, 605);
-  assert.ok(FOODS.filter((f) => f.liquid).length >= 90, 'drinks/liquids covered');
-  for (const name of ['sushi', 'energy drink', 'red wine', 'whey isolate', 'tambaqui', 'açaí com granola', 'suco de maracujá', 'bebida energetica']) {
+test('world database: 1,118 foods and drinks BR/US/world, all categorized (2026-12-26)', () => {
+  assert.equal(FOODS.length, 1118);
+  assert.ok(FOODS.filter((f) => f.liquid).length >= 140, 'drinks/liquids covered');
+  for (const name of ['sushi', 'energy drink', 'red wine', 'whey isolate', 'tambaqui', 'açaí com granola', 'suco de maracujá', 'bebida energetica', 'ribeye steak', 'bife ancho', 'cornbread', 'pão de milho', 'mac and cheese', 'clam chowder', 'tacacá', 'refrigerante de guaraná', 'bagel', 'edamame', 'dragon fruit', 'pitaia']) {
     assert.ok(findFood(name), `knows ${name}`);
   }
   const energy = estimateFood('a can of energy drink');

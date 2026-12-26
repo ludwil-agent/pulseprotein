@@ -21,7 +21,7 @@ and her clean halo glows.
 
 ## What she does
 
-- **Instant logging by voice or typing** — a built-in brain with a 605-food
+- **Instant logging by voice or typing** — a built-in brain with a 1,118-food
   database understands quantities like `150g`, `6 oz`, `1 lb`, `a glass`,
   `2 eggs`, `half a banana`, `a dozen eggs`, double commands
   (*"I ate chicken and bought eggs"*), undo, and questions
@@ -105,7 +105,7 @@ npm test
 - `src/Mimi.jsx` — Mimi in vector: glass heart filling up, "+" eyes (one
   bigger), holographic wave mouth only in sync with her voice, beauty mark,
   clean halo, nothing invading her stage.
-- `src/foods.js` + `src/mimi.js` — the 605-food database and the instant
+- `src/foods.js` + `src/mimi.js` — the 1,118-food database and the instant
   brain (logging, humor, ear-pull/congratulations), no AI wait.
 - `src/i18n.js` — English (main), Portuguese and Spanish strings.
 - `server/index.mjs` — optional pure-Node backend, zero dependencies:

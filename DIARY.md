@@ -93,3 +93,25 @@ real key, accounts/sync hosting, and whatever testers ask for most.
   packaged for its mobile app. Tests: 36/36 automated + simulated
   conversations in EN/PT/ES (sushi + energy drink, tambaqui, caipirinha).
 - Version 0.3.0. License/NOTICE unchanged.
+
+## 2026-12-26 — World food database: 605 → 1,118 ✅
+- Wilson asked to catalog every food and drink — Brazilian, American and
+  world (imports/exports) — with the protein of each one ready when a person
+  says "I ate X". Added 513 items: BR/US beef cuts (ribeye/bife ancho,
+  T-bone, tomahawk, wagyu, cupim...), pork, poultry, lamb/goat, world fish
+  and seafood (dourado, surubim, halibut, walleye, lagostim...), processed
+  meats (pastrami, bratwurst, jamón ibérico...), world cheeses (catupiry,
+  monterey jack, manchego, gruyère...), grains/flours, US breakfast cereals,
+  breads (bagel, cornbread, naan, sourdough...), pastas (spaghetti, ramen,
+  udon, mac and cheese...), legumes, vegetables/herbs, world fruits
+  (pitanga, caju, dragon fruit/pitaia, rambutan...), nuts/seeds, BR/US
+  sweets, BR/US/world dishes (tacacá, maniçoba, clam chowder, gumbo, chili,
+  pad thai, bibimbap...), fast food, sauces/oils/condiments, supplements and
+  140 drinks/liquids total (cola/guarana sodas, juices, coffees, teas,
+  cocktails...). Values approximate per 100g/ml, TACO/USDA line — estimates,
+  declared as such.
+- Every item categorized 💚 healthy / ⚠️ watch; 352 watch foods point to a
+  healthier swap. Aliases EN/PT/ES. Dish names containing "and/e" (mac and
+  cheese, rice and beans) now log as one food.
+- Same 1,118-item base applied to the private Brazilian counterpart and
+  packaged for its mobile app. Version 0.4.0. License/NOTICE unchanged.

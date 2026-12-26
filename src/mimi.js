@@ -485,6 +485,11 @@ function splitSegments(t) {
   );
   const segments = [];
   for (const part of byVerb) {
+    // A dish whose own name contains the conjunction ("mac and cheese",
+    // "rice and beans", "arroz e feijão") is one food, not two.
+    const whole = findFoodMatch(part);
+    const firstPiece = part.split(/\s+(?:and|e|y)\s+/)[0];
+    if (whole && !findFoodMatch(firstPiece) && new RegExp(`\\s+(?:and|e|y)\\s+`).test(whole.alias)) { segments.push(part); continue; }
     const pieces = part.split(/\s+(?:and|e|y)\s+/);
     if (pieces.length < 2) {
       segments.push(part);
