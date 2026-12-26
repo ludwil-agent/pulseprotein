@@ -38,14 +38,14 @@ export const FOODS = [
   {"name": "barbecue", "aliases": ["bbq", "brazilian barbecue", "churrasco"], "proteinPer100": 26, "kcalPer100": 280, "unitGrams": 200, "unitName": "serving"},
   {"name": "meat skewer", "aliases": ["skewer", "skewers", "espetinho", "espetinhos", "espeto de carne"], "proteinPer100": 24, "kcalPer100": 250, "unitGrams": 100, "unitName": "skewer"},
   {"name": "meatball", "aliases": ["meatballs", "almôndega", "almôndegas", "almondega"], "proteinPer100": 18, "kcalPer100": 220, "unitGrams": 30, "unitName": "piece"},
-  {"name": "hamburger", "aliases": ["burger", "burgers", "cheeseburger", "hambúrguer", "hamburguer", "hambúrgueres", "x-burger", "x-salada"], "proteinPer100": 13, "kcalPer100": 250, "unitGrams": 200, "unitName": "piece"},
+  {"name": "hamburger", "aliases": ["hamburguesa", "hamburguesas", "burger", "burgers", "cheeseburger", "hambúrguer", "hamburguer", "hambúrgueres", "x-burger", "x-salada"], "proteinPer100": 13, "kcalPer100": 250, "unitGrams": 200, "unitName": "piece"},
   {"name": "hot dog", "aliases": ["hot dogs", "cachorro-quente", "cachorro quente", "hotdog"], "proteinPer100": 10, "kcalPer100": 290, "unitGrams": 150, "unitName": "piece"},
   {"name": "chicken nuggets", "aliases": ["nuggets", "nugget"], "proteinPer100": 15, "kcalPer100": 300, "unitGrams": 20, "unitName": "piece"},
-  {"name": "sausage", "aliases": ["sausages", "pork sausage", "linguiça", "linguica", "linguiças", "linguiça calabresa", "calabresa"], "proteinPer100": 14, "kcalPer100": 300, "unitGrams": 60, "unitName": "piece"},
-  {"name": "hot dog sausage", "aliases": ["frankfurter", "frankfurters", "salsicha", "salsichas"], "proteinPer100": 12, "kcalPer100": 290, "unitGrams": 50, "unitName": "piece"},
+  {"name": "sausage", "aliases": ["chorizo", "sausages", "pork sausage", "linguiça", "linguica", "linguiças", "linguiça calabresa", "calabresa"], "proteinPer100": 14, "kcalPer100": 300, "unitGrams": 60, "unitName": "piece"},
+  {"name": "hot dog sausage", "aliases": ["salchicha", "salchichas", "frankfurter", "frankfurters", "salsicha", "salsichas"], "proteinPer100": 12, "kcalPer100": 290, "unitGrams": 50, "unitName": "piece"},
   {"name": "ham", "aliases": ["jamon", "presunto", "presuntos"], "proteinPer100": 16, "kcalPer100": 145, "unitGrams": 15, "unitName": "slice"},
   {"name": "turkey breast", "aliases": ["pechuga de pavo", "pavo", "sliced turkey", "peito de peru", "blanquet de peru"], "proteinPer100": 18, "kcalPer100": 110, "unitGrams": 15, "unitName": "slice"},
-  {"name": "bacon", "aliases": ["bacons"], "proteinPer100": 13, "kcalPer100": 540, "unitGrams": 15, "unitName": "slice"},
+  {"name": "bacon", "aliases": ["tocino", "bacons"], "proteinPer100": 13, "kcalPer100": 540, "unitGrams": 15, "unitName": "slice"},
   {"name": "salami", "aliases": ["salame"], "proteinPer100": 22, "kcalPer100": 425, "unitGrams": 10, "unitName": "slice"},
   {"name": "mortadella", "aliases": ["bologna", "mortadela"], "proteinPer100": 12, "kcalPer100": 311, "unitGrams": 15, "unitName": "slice"},
   {"name": "fish", "aliases": ["peixe", "peixes"], "proteinPer100": 20, "kcalPer100": 120, "unitGrams": 150, "unitName": "fillet"},
@@ -121,8 +121,8 @@ export const FOODS = [
   {"name": "orange juice", "aliases": ["suco de laranja"], "proteinPer100": 0.7, "kcalPer100": 45, "unitGrams": 200, "unitName": "glass", "liquid": true},
   {"name": "juice", "aliases": ["natural juice", "fruit juice", "suco natural", "suco", "sucos", "suco de fruta"], "proteinPer100": 0.5, "kcalPer100": 50, "unitGrams": 200, "unitName": "glass", "liquid": true},
   {"name": "coconut water", "aliases": ["água de coco", "agua de coco"], "proteinPer100": 0.7, "kcalPer100": 19, "unitGrams": 200, "unitName": "glass", "liquid": true},
-  {"name": "soda", "aliases": ["soft drink", "cola", "coke", "refrigerante", "refrigerantes", "refri", "coca-cola", "guaraná"], "proteinPer100": 0, "kcalPer100": 42, "unitGrams": 350, "unitName": "can", "liquid": true},
-  {"name": "beer", "aliases": ["beers", "cerveja", "cervejas", "breja"], "proteinPer100": 0.5, "kcalPer100": 43, "unitGrams": 350, "unitName": "can", "liquid": true},
+  {"name": "soda", "aliases": ["gaseosa", "refresco", "soft drink", "cola", "coke", "refrigerante", "refrigerantes", "refri", "coca-cola", "guaraná"], "proteinPer100": 0, "kcalPer100": 42, "unitGrams": 350, "unitName": "can", "liquid": true},
+  {"name": "beer", "aliases": ["cerveza", "cervezas", "beers", "cerveja", "cervejas", "breja"], "proteinPer100": 0.5, "kcalPer100": 43, "unitGrams": 350, "unitName": "can", "liquid": true},
   {"name": "tea", "aliases": ["chá", "cha"], "proteinPer100": 0, "kcalPer100": 1, "unitGrams": 200, "unitName": "cup", "liquid": true},
   {"name": "rice", "aliases": ["white rice", "arroz", "arroz branco"], "proteinPer100": 2.5, "kcalPer100": 130, "unitGrams": 100, "unitName": "serving"},
   {"name": "brown rice", "aliases": ["arroz integral"], "proteinPer100": 2.6, "kcalPer100": 124, "unitGrams": 100, "unitName": "serving"},
@@ -161,7 +161,7 @@ export const FOODS = [
   {"name": "vatapa", "aliases": ["vatapá"], "proteinPer100": 4, "kcalPer100": 180, "unitGrams": 150, "unitName": "serving"},
   {"name": "polenta", "aliases": ["cornmeal mush", "angu"], "proteinPer100": 2, "kcalPer100": 110, "unitGrams": 150, "unitName": "serving"},
   {"name": "mashed potatoes", "aliases": ["mashed potato", "purê de batata", "pure de batata", "purê"], "proteinPer100": 2, "kcalPer100": 90, "unitGrams": 150, "unitName": "serving"},
-  {"name": "french fries", "aliases": ["fries", "fried potatoes", "batata frita", "batatas fritas", "fritas"], "proteinPer100": 3.4, "kcalPer100": 312, "unitGrams": 100, "unitName": "serving"},
+  {"name": "french fries", "aliases": ["papas fritas", "fries", "fried potatoes", "batata frita", "batatas fritas", "fritas"], "proteinPer100": 3.4, "kcalPer100": 312, "unitGrams": 100, "unitName": "serving"},
   {"name": "potato", "aliases": ["papa", "papas", "patata", "potatoes", "baked potato", "boiled potato", "batata cozida", "batata", "batatas", "batata assada"], "proteinPer100": 2, "kcalPer100": 77, "unitGrams": 100, "unitName": "piece"},
   {"name": "sweet potato", "aliases": ["batata", "camote", "sweet potatoes", "batata-doce", "batata doce"], "proteinPer100": 1.6, "kcalPer100": 86, "unitGrams": 130, "unitName": "piece"},
   {"name": "cassava", "aliases": ["yuca", "manioc", "mandioca", "aipim", "macaxeira"], "proteinPer100": 1.4, "kcalPer100": 125, "unitGrams": 100, "unitName": "serving"},
@@ -235,3 +235,89 @@ export const FOODS = [
   {"name": "olive oil", "aliases": ["aceite de oliva", "azeite", "azeite de oliva"], "proteinPer100": 0, "kcalPer100": 884, "unitGrams": 13, "unitName": "tablespoon"},
   {"name": "mayonnaise", "aliases": ["mayo", "maionese"], "proteinPer100": 1, "kcalPer100": 680, "unitGrams": 15, "unitName": "tablespoon"},
 ];
+
+// ---------------------------------------------------------------------------
+// Health category (Mayur Nayak's suggestion, 2026-12-26): every food is
+// 'healthy' or 'watch'. Honest, simple criterion — 'watch' means
+// ultra-processed, deep-fried, processed meat, sugary drink/sweet or
+// alcohol: fine now and then, just not the everyday base. Natural foods
+// (meats, eggs, dairy, fruit, vegetables, grains, nuts) stay 'healthy'.
+// Each 'watch' food points to a healthier alternative already in the
+// database, so Mimi can suggest a swap without judging.
+// ---------------------------------------------------------------------------
+
+export const HEALTH_WATCH = {
+  'breaded chicken': 'grilled chicken',
+  'chicken wing': 'chicken breast',
+  'dried beef': 'turkey breast',
+  'hamburger': 'sandwich',
+  'hot dog': 'sandwich',
+  'chicken nuggets': 'chicken breast',
+  'sausage': 'chicken breast',
+  'hot dog sausage': 'turkey breast',
+  'ham': 'turkey breast',
+  'bacon': 'turkey breast',
+  'salami': 'turkey breast',
+  'mortadella': 'turkey breast',
+  'breaded fish': 'tilapia',
+  'fried egg': 'boiled egg',
+  'cream cheese spread': 'cottage cheese',
+  'cream cheese': 'cottage cheese',
+  'butter': 'avocado',
+  'heavy cream': 'plain yogurt',
+  'condensed milk': 'plain yogurt',
+  'dulce de leche': 'banana',
+  'ice cream': 'fruit salad',
+  'milkshake': 'banana smoothie',
+  'mass gainer': 'whey protein',
+  'protein bar': 'greek yogurt',
+  'cereal bar': 'banana',
+  'hot chocolate': 'coffee with milk',
+  'chocolate milk': 'milk',
+  'soda': 'coconut water',
+  'beer': 'coconut water',
+  'feijoada': 'black beans',
+  'tropeiro beans': 'beans',
+  'farofa': 'brown rice',
+  'cheese bread': 'cheese tapioca',
+  'bread roll': 'whole wheat bread',
+  'sandwich bread': 'whole wheat bread',
+  'coxinha': 'chicken tapioca',
+  'pastel': 'esfiha',
+  'empada': 'esfiha',
+  'pizza': 'chicken tapioca',
+  'acaraje': 'bean soup',
+  'french fries': 'sweet potato',
+  'granola': 'oats',
+  'breakfast cereal': 'oats',
+  'potato salad': 'salad',
+  'cookie': 'banana',
+  'filled cookie': 'banana',
+  'cake': 'fruit salad',
+  'chocolate cake': 'fruit salad',
+  'brownie': 'banana',
+  'brigadeiro': 'greek yogurt',
+  'pudding': 'plain yogurt',
+  'chocolate': 'banana',
+  'pacoca': 'peanuts',
+  'peanut brittle': 'peanuts',
+  'coconut candy': 'guava',
+  'guava paste': 'guava',
+  'sugar': 'banana',
+  'mayonnaise': 'plain yogurt',
+};
+
+/**
+ * Health category of a food from the database:
+ * { category: 'healthy' | 'watch', alternative: <food> | null }
+ * Unknown foods return null (Mimi does not guess).
+ */
+export function foodHealth(food) {
+  if (!food || typeof food !== 'object' || !food.name) return null;
+  const alternativeName = HEALTH_WATCH[food.name];
+  if (!alternativeName) return { category: 'healthy', alternative: null };
+  return {
+    category: 'watch',
+    alternative: FOODS.find((f) => f.name === alternativeName) ?? null,
+  };
+}

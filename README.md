@@ -26,6 +26,13 @@ and her clean halo glows.
   `2 eggs`, `half a banana`, `a dozen eggs`, double commands
   (*"I ate chicken and bought eggs"*), undo, and questions
   (*"how much protein is in a glass of milk?"*, *"how much is left for my goal?"*).
+- **Healthy / watch categories** — every food is categorized 💚 healthy or
+  ⚠️ watch (ultra-processed, deep-fried, processed meat, sugary drinks and
+  sweets, alcohol). Log a watch food and Mimi gently suggests a healthier
+  swap — no judgment (*"I drank a can of soda"* → *"…next time, coconut
+  water gives you the same joy with a lighter heart"*). Badges show in
+  meals, stock and diary; ask her *"is soda healthy?"* anytime.
+  (Suggested by Mayur Nayak on AI Lounge — thank you!)
 - **Goals from your body** — onboarding calculates protein, calories and water
   from weight, height, age, sex, objective and activity (Mifflin-St Jeor).
   Or tap **👀 Explore the app** and look around with no account and nothing

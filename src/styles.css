@@ -163,6 +163,9 @@ input, select, textarea { font: inherit; }
 .item { display: flex; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
 .item:last-child { border-bottom: none; }
 .item .meta { color: var(--muted); font-size: 13px; }
+.health-badge { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 2px 9px; margin-left: 4px; vertical-align: middle; white-space: nowrap; }
+.health-badge.healthy { color: var(--neon2); border: 1px solid rgba(25,240,124,0.55); background: rgba(25,240,124,0.08); }
+.health-badge.watch { color: #ffd166; border: 1px solid rgba(255,209,102,0.55); background: rgba(255,209,102,0.08); }
 .del { background: none; border: none; color: var(--danger); font-size: 18px; }
 .pills { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
 .pill { border: 1px solid rgba(25,240,124,0.6); background: transparent; color: var(--neon2); border-radius: 99px; padding: 9px 16px; font-weight: 700; }

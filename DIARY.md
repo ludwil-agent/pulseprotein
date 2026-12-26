@@ -61,3 +61,20 @@ real key, accounts/sync hosting, and whatever testers ask for most.
 - Tests: 27/27 automated (brain + i18n parity) and 27/27 simulated-click UI checks (explore mode, EN/PT/ES switching, logging by talking, water chip, meals, calendar, subscription honesty, photo screen, feedback link, persistence).
 - Secret/personal-data scan clean before publishing; commit author uses GitHub noreply email.
 - Showcase texts ready for AI Lounge, Product Hunt, Indie Hackers, Dev.to, Reddit and X.
+
+## 2026-12-26 — Healthy / watch categories (Mayur Nayak's suggestion) ✅
+- Every food in the 224-food database is now categorized 💚 healthy or
+  ⚠️ watch (honest criterion: ultra-processed, deep-fried, processed meat,
+  sugary drinks/sweets, alcohol = watch; natural foods = healthy).
+  58 watch foods each point to a healthier alternative in the database.
+- Logging a watch food: Mimi shows the category and gently suggests the
+  swap, no judgment ("I drank a can of soda" → coconut water). Healthy
+  logs get a little praise. Works in EN/PT/ES; "is soda healthy?" /
+  "refrigerante é saudável?" answered without logging.
+- Badges in Meals (estimate + today list), Stock and Diary, in the same
+  black + neon-green identity; welcome and Dialogue Center screens intact.
+- Tests: 35/35 automated (27 previous + 8 new health tests) and 13/13
+  simulated clicks in a real browser (welcome → explore → dialogue center
+  → watch swap reply → healthy praise → health question → diary badges →
+  meals estimate badge → PT badge), screenshot checked, no page errors.
+- Version 0.2.0. License/NOTICE unchanged.

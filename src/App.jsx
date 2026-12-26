@@ -110,9 +110,9 @@ export default function App() {
 
   const applyActions = (actions = []) => {
     for (const a of actions) {
-      if (a.type === 'log') addLog({ name: a.name, grams: a.grams, protein: a.protein, kcal: a.kcal, meal: a.meal || 'log' });
-      else if (a.type === 'water') addLog({ name: 'water', waterMl: a.ml, protein: 0, kcal: 0, meal: 'water' });
-      else if (a.type === 'stock') addStock({ name: a.name, grams: a.grams, protein: a.protein, kcal: a.kcal });
+      if (a.type === 'log') addLog({ name: a.name, grams: a.grams, protein: a.protein, kcal: a.kcal, meal: a.meal || 'log', health: a.health || null, alternative: a.alternative || null });
+      else if (a.type === 'water') addLog({ name: 'water', waterMl: a.ml, protein: 0, kcal: 0, meal: 'water', health: 'healthy' });
+      else if (a.type === 'stock') addStock({ name: a.name, grams: a.grams, protein: a.protein, kcal: a.kcal, health: a.health || null, alternative: a.alternative || null });
       else if (a.type === 'undo') setState((s) => ({ ...s, logs: s.logs.slice(0, -1) }));
     }
   };
@@ -455,6 +455,22 @@ function Screens({ view, ctx }) {
 }
 
 const MEALS = [['breakfast', 'mealBreakfast'], ['lunch', 'mealLunch'], ['snack', 'mealSnack'], ['dinner', 'mealDinner']];
+// Health category badge (💚 healthy / ⚠️ watch + lighter swap).
+// Falls back to looking the food up by name for entries logged before
+// categories existed; unknown foods show no badge (Mimi does not guess).
+function HealthBadge({ ctx, entry }) {
+  const est = entry?.health ? null : estimateFood(entry?.name || '');
+  const health = entry?.health || est?.health || null;
+  const alternative = entry?.alternative || est?.alternative || null;
+  if (!health) return null;
+  return (
+    <span className={`health-badge ${health}`}>
+      {ctx.t(health === 'watch' ? 'healthWatch' : 'healthHealthy')}
+      {health === 'watch' && alternative ? ` · ${ctx.t('healthSwap', { alternative })}` : ''}
+    </span>
+  );
+}
+
 function mealLabel(ctx, meal) {
   const found = MEALS.find(([id]) => id === meal);
   if (found) return ctx.t(found[1]);
@@ -477,21 +493,21 @@ function Meals({ ctx }) {
         <div className="pills">{MEALS.map(([id, key]) => <button key={id} className={`pill ${meal === id ? 'on' : ''}`} onClick={() => setMeal(id)}>{t(key)}</button>)}</div>
         <div className="field"><label>{t('whatAte')}</label>
           <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t('whatAtePlaceholder')} /></div>
-        {est && <p>{t('mimiEstimate', { protein: fmt(est.protein), kcal: fmt(est.kcal), grams: fmt(est.grams), name: est.name })}</p>}
+        {est && <p>{t('mimiEstimate', { protein: fmt(est.protein), kcal: fmt(est.kcal), grams: fmt(est.grams), name: est.name })} <HealthBadge ctx={ctx} entry={est} /></p>}
         {text && !est && <p className="sub">{t('unknownFood')}</p>}
         <button className="btn" disabled={!text} onClick={() => {
-          ctx.addLog({ name: est?.name || text, grams: est?.grams || 0, protein: est?.protein || 0, kcal: est?.kcal || 0, meal });
+          ctx.addLog({ name: est?.name || text, grams: est?.grams || 0, protein: est?.protein || 0, kcal: est?.kcal || 0, meal, health: est?.health || null, alternative: est?.alternative || null });
           setText(''); ctx.setMsg(t('registered')); ctx.setView('home');
         }}>{t('logIt')}</button>
         <div className="row" style={{ marginTop: 10 }}>
-          {[250, 500].map((ml) => <button key={ml} className="btn secondary" onClick={() => ctx.addLog({ name: 'water', waterMl: ml, protein: 0, kcal: 0, meal: 'water' })}>{t('addWater', { ml })}</button>)}
+          {[250, 500].map((ml) => <button key={ml} className="btn secondary" onClick={() => ctx.addLog({ name: 'water', waterMl: ml, protein: 0, kcal: 0, meal: 'water', health: 'healthy' })}>{t('addWater', { ml })}</button>)}
         </div>
       </div>
       <div className="card"><h3>{t('today')}</h3>
         {todayLogs.length === 0 && <p className="sub">{t('nothingYet')}</p>}
         {todayLogs.map((l) => (
           <div className="item" key={l.id}>
-            <div>{l.name}<div className="meta">{mealLabel(ctx, l.meal)}{l.waterMl ? ` · ${l.waterMl} ml` : ` · ${t('proteinKcal', { protein: fmt(l.protein || 0), kcal: fmt(l.kcal || 0) })}`}</div></div>
+            <div>{l.name} <HealthBadge ctx={ctx} entry={l} /><div className="meta">{mealLabel(ctx, l.meal)}{l.waterMl ? ` · ${l.waterMl} ml` : ` · ${t('proteinKcal', { protein: fmt(l.protein || 0), kcal: fmt(l.kcal || 0) })}`}</div></div>
             <button className="del" aria-label={t('delete')} onClick={() => ctx.patch({ logs: ctx.state.logs.filter((x) => x.id !== l.id) })}>🗑</button>
           </div>
         ))}
@@ -545,7 +561,8 @@ function Photo({ ctx }) {
           <div className="field"><label>{t('estKcal')}</label><input type="number" value={form.kcal} onChange={(e) => setForm({ ...form, kcal: +e.target.value })} /></div>
         </div>
         <button className="btn" disabled={!form.name} onClick={() => {
-          ctx.addLog({ name: form.name, protein: form.protein, kcal: form.kcal, meal, source: 'photo' });
+          const est = estimateFood(form.name);
+          ctx.addLog({ name: form.name, protein: form.protein, kcal: form.kcal, meal, source: 'photo', health: est?.health || null, alternative: est?.alternative || null });
           ctx.setMsg(t('photoLogged')); ctx.setView('home');
         }}>{t('logThisMeal')}</button>
         <p className="sub">{t('photoNote', { n: photosToday })}</p>
@@ -562,7 +579,7 @@ function Stock({ ctx }) {
   const total = ctx.state.stock.reduce((s, i) => s + (i.protein || 0), 0);
   const addFromText = (value) => {
     const est = estimateFood(value);
-    ctx.addStock({ name: est?.name || value, grams: est?.grams || 0, protein: est?.protein || 0, kcal: est?.kcal || 0 });
+    ctx.addStock({ name: est?.name || value, grams: est?.grams || 0, protein: est?.protein || 0, kcal: est?.kcal || 0, health: est?.health || null, alternative: est?.alternative || null });
   };
   const scan = async () => {
     if (!('BarcodeDetector' in window)) { setScanMsg(t('qrNoSupport')); return; }
@@ -589,7 +606,7 @@ function Stock({ ctx }) {
         const name = det.getElementsByTagName('xProd')[0]?.textContent || t('xmlItem');
         const q = parseFloat(det.getElementsByTagName('qCom')[0]?.textContent || '1');
         const est = estimateFood(name);
-        return { name: est?.name || name, grams: est ? est.grams * q : 0, protein: est ? est.protein * q : 0, kcal: est ? est.kcal * q : 0 };
+        return { name: est?.name || name, grams: est ? est.grams * q : 0, protein: est ? est.protein * q : 0, kcal: est ? est.kcal * q : 0, health: est?.health || null, alternative: est?.alternative || null };
       });
       items.forEach((i) => ctx.addStock(i));
       setScanMsg(items.length ? t('xmlSaved', { n: items.length }) : t('xmlNone'));
@@ -614,7 +631,7 @@ function Stock({ ctx }) {
         {ctx.state.stock.length === 0 && <p className="sub">{t('stockEmpty')}</p>}
         {ctx.state.stock.map((i) => (
           <div className="item" key={i.id}>
-            <div>{i.name}<div className="meta">{i.grams ? t('gramsProtein', { grams: fmt(i.grams), protein: fmt(i.protein || 0) }) : t('proteinOnly', { protein: fmt(i.protein || 0) })}</div></div>
+            <div>{i.name} <HealthBadge ctx={ctx} entry={i} /><div className="meta">{i.grams ? t('gramsProtein', { grams: fmt(i.grams), protein: fmt(i.protein || 0) }) : t('proteinOnly', { protein: fmt(i.protein || 0) })}</div></div>
             <button className="del" aria-label={t('remove')} onClick={() => ctx.patch({ stock: ctx.state.stock.filter((x) => x.id !== i.id) })}>🗑</button>
           </div>
         ))}
@@ -943,7 +960,7 @@ function Diary({ ctx }) {
       {Object.entries(byDate).map(([date, items]) => (
         <div className="card" key={date}>
           <h3>{new Date(`${date}T12:00`).toLocaleDateString(LOCALES[ctx.lang], { weekday: 'long', day: '2-digit', month: 'long' })} — {fmt(items.reduce((s, l) => s + (l.protein || 0), 0))}g</h3>
-          {items.map((l) => <div className="item" key={l.id}><span>{l.name}</span><span className="meta">{l.waterMl ? `${l.waterMl} ml` : `${fmt(l.protein || 0)}g`}</span></div>)}
+          {items.map((l) => <div className="item" key={l.id}><span>{l.name} <HealthBadge ctx={ctx} entry={l} /></span><span className="meta">{l.waterMl ? `${l.waterMl} ml` : `${fmt(l.protein || 0)}g`}</span></div>)}
         </div>
       ))}
     </Screen>

@@ -7,7 +7,9 @@
 // English is the main language. She also understands Portuguese and basic
 // Spanish input, and replies in the chosen language: 'en' (default), 'pt', 'es'.
 
-import { FOODS } from './foods.js';
+import { FOODS, foodHealth } from './foods.js';
+
+export { foodHealth };
 
 // ---------------------------------------------------------------------------
 // Normalization and food lookup
@@ -230,11 +232,20 @@ function estimateWithFood(text, grams) {
   };
 }
 
-/** { name, grams, protein, kcal } for the spoken food, or null if unknown. */
+/**
+ * { name, grams, protein, kcal, health, alternative } for the spoken food,
+ * or null if unknown. health is 'healthy' | 'watch' (see foods.js);
+ * alternative is the healthier swap's name for 'watch' foods, else null.
+ */
 export function estimateFood(nameOrText, grams) {
   const est = estimateWithFood(nameOrText, grams);
   if (!est) return null;
-  return { name: est.name, grams: est.grams, protein: est.protein, kcal: est.kcal };
+  const health = foodHealth(est.food);
+  return {
+    name: est.name, grams: est.grams, protein: est.protein, kcal: est.kcal,
+    health: health?.category ?? null,
+    alternative: health?.alternative?.name ?? null,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -498,6 +509,12 @@ const SAY = {
     stock: (amount, name, protein) => `Saved to your stock: ${amount} of ${name} — ${protein}g of protein in total for you to use later.`,
     log: (amount, name, protein, kcal) => `Logged: ${amount} of ${name} — ${protein}g of protein and ${kcal} kcal in your diary.`,
     totalBatch: (protein) => `Total for this round: ${protein}g of protein.`,
+    watchSwap: (alt) => `That one goes in my "watch" category 💛 — no judgment, it happens! Next time, ${alt} gives you the same joy with a lighter heart.`,
+    healthyPraise: [
+      () => 'And that one is in my healthy category 💚, great pick!',
+      () => 'Healthy category, my heart approves 💚!',
+      () => 'That is a healthy category pick 💚, keep it up!',
+    ],
   },
   pt: {
     unknownStock: (g, name) => `Guardado no estoque: ${g}g de ${name}. Essa eu ainda não tenho no meu banco, mas já deixo anotado pra completar a proteína!`,
@@ -507,6 +524,12 @@ const SAY = {
     stock: (amount, name, protein) => `Guardado no estoque: ${amount} de ${name} — ${protein}g de proteína no total pra você usar depois.`,
     log: (amount, name, protein, kcal) => `Registrado: ${amount} de ${name} — ${protein}g de proteína e ${kcal} kcal no seu diário.`,
     totalBatch: (protein) => `Total dessa leva: ${protein}g de proteína.`,
+    watchSwap: (alt) => `Esse entra na minha categoria "atenção" 💛 — sem julgamento, acontece! Da próxima, ${alt} te dá a mesma alegria com o coração mais leve.`,
+    healthyPraise: [
+      () => 'E esse é da minha categoria saudável 💚, ótima escolha!',
+      () => 'Categoria saudável, meu coração aprova 💚!',
+      () => 'Escolha da categoria saudável 💚, continua assim!',
+    ],
   },
   es: {
     unknownStock: (g, name) => `Guardado en tu despensa: ${g}g de ${name}. Ese todavía no lo tengo en mi base, ¡pero queda anotado para completar la proteína!`,
@@ -516,6 +539,12 @@ const SAY = {
     stock: (amount, name, protein) => `Guardado en tu despensa: ${amount} de ${name} — ${protein}g de proteína en total para usar después.`,
     log: (amount, name, protein, kcal) => `Registrado: ${amount} de ${name} — ${protein}g de proteína y ${kcal} kcal en tu diario.`,
     totalBatch: (protein) => `Total de esta ronda: ${protein}g de proteína.`,
+    watchSwap: (alt) => `Ese entra en mi categoría "atención" 💛 — sin juzgar, ¡pasa! La próxima, ${alt} te da la misma alegría con el corazón más ligero.`,
+    healthyPraise: [
+      () => '¡Y ese es de mi categoría saludable 💚, gran elección!',
+      () => '¡Categoría saludable, mi corazón aprueba 💚!',
+      () => '¡Elección de la categoría saludable 💚, sigue así!',
+    ],
   },
 };
 
@@ -534,7 +563,7 @@ function processSegment(segment, inheritedType, state, lang) {
     const name = unknownFoodName(segment);
     if (!name) return null;
     const grams = round1(parseQuantity(segment, null));
-    const action = { type, name, grams, protein: 0, kcal: 0 };
+    const action = { type, name, grams, protein: 0, kcal: 0, health: null, alternative: null };
     const sentence = type === 'stock'
       ? say.unknownStock(fmt(grams, lang), name)
       : say.unknownLog(fmt(grams, lang), name);
@@ -553,10 +582,22 @@ function processSegment(segment, inheritedType, state, lang) {
     return { action: { type: 'water', ml }, sentence, type: 'log' };
   }
 
-  const action = { type, name: est.name, grams: est.grams, protein: est.protein, kcal: est.kcal };
-  const sentence = type === 'stock'
+  const health = foodHealth(est.food);
+  const action = {
+    type, name: est.name, grams: est.grams, protein: est.protein, kcal: est.kcal,
+    health: health?.category ?? null,
+    alternative: health?.alternative?.name ?? null,
+  };
+  let sentence = type === 'stock'
     ? say.stock(amount, est.name, fmt(est.protein, lang))
     : say.log(amount, est.name, fmt(est.protein, lang), fmtInt(est.kcal));
+  // Health category with a gentle swap for 'watch' foods (never judging);
+  // stock purchases just carry the category for the list badge.
+  if (type === 'log' && health?.category === 'watch' && health.alternative) {
+    sentence += ` ${say.watchSwap(health.alternative.name)}`;
+  } else if (type === 'log' && health?.category === 'healthy') {
+    sentence += ` ${pick(say.healthyPraise, state.replyCount)()}`;
+  }
   return { action, sentence, type };
 }
 
@@ -625,6 +666,8 @@ export function mimiReply(text, state = {}, lang = 'en') {
       undo: 'Done, I undid the last entry. No drama, we adjust and move on!',
       unknownContent: "I don't have that one in my food database yet, but tell me what you eat and I will log it and fill in the protein!",
       content: (amount, name, protein, kcal) => `${amount} of ${name} has about ${protein}g of protein and ${kcal} kcal. Just don't stop at the question: eat it and tell me!`,
+      healthHealthy: (name) => `${name} is in my healthy category 💚 — natural food, a great everyday base!`,
+      healthWatch: (name, alt) => `${name} goes in my "watch" category 💛 — fine now and then, just not the everyday base. A lighter swap: ${alt}.`,
       waterQ: (now, goal, missing) => goal > 0
         ? `You have had ${now}ml of water today, out of a ${goal}ml goal${missing > 0 ? ` — ${missing}ml to go` : ' — water goal hit too, amazing'}.`
         : `You have had ${now}ml of water today.`,
@@ -646,6 +689,8 @@ export function mimiReply(text, state = {}, lang = 'en') {
       undo: 'Pronto, desfiz o último registro. Sem drama, a gente ajusta e segue!',
       unknownContent: 'Essa eu ainda não tenho no meu banco de alimentos, mas me fala o que você comer que eu registro e completo a proteína!',
       content: (amount, name, protein, kcal) => `${amount} de ${name} tem cerca de ${protein}g de proteína e ${kcal} kcal. Só não vale ficar só na pergunta, hein: come e me conta!`,
+      healthHealthy: (name) => `${name} é da minha categoria saudável 💚 — comida de verdade, ótima base do dia a dia!`,
+      healthWatch: (name, alt) => `${name} entra na minha categoria "atenção" 💛 — de vez em quando tudo bem, só não é base do dia a dia. Uma troca mais leve: ${alt}.`,
       waterQ: (now, goal, missing) => goal > 0
         ? `Você já bebeu ${now}ml de água hoje, de uma meta de ${goal}ml${missing > 0 ? ` — faltam ${missing}ml` : ' — meta de água batida também, arrasou'}.`
         : `Você já bebeu ${now}ml de água hoje.`,
@@ -667,6 +712,8 @@ export function mimiReply(text, state = {}, lang = 'en') {
       undo: 'Listo, deshice el último registro. Sin drama, ajustamos y seguimos.',
       unknownContent: 'Ese todavía no lo tengo en mi base de alimentos, pero cuéntame lo que comes y lo registro y completo la proteína.',
       content: (amount, name, protein, kcal) => `${amount} de ${name} tiene cerca de ${protein}g de proteína y ${kcal} kcal. No te quedes solo en la pregunta: ¡cómelo y cuéntame!`,
+      healthHealthy: (name) => `${name} es de mi categoría saludable 💚 — comida de verdad, ¡gran base del día a día!`,
+      healthWatch: (name, alt) => `${name} entra en mi categoría "atención" 💛 — de vez en cuando está bien, solo no es base del día a día. Un cambio más ligero: ${alt}.`,
       waterQ: (now, goal, missing) => goal > 0
         ? `Ya tomaste ${now}ml de agua hoy, de una meta de ${goal}ml${missing > 0 ? ` — faltan ${missing}ml` : ' — meta de agua cumplida también, increíble'}.`
         : `Ya tomaste ${now}ml de agua hoy.`,
@@ -695,6 +742,17 @@ export function mimiReply(text, state = {}, lang = 'en') {
       (/\b(undo|desfaz|desfazer|desfaca|deshacer|deshaz)\b/.test(t) ||
        /\b(delete|remove|cancel|apaga|exclui|tira|borra|elimina)\b[^.]*\b(last|ultimo|isso|esse registro|that|eso)\b/.test(t))) {
     return done(fin(T.undo), [{ type: 'undo' }]);
+  }
+
+  // Health question: "is soda healthy?" / "refrigerante é saudável?" — does not log
+  if (isQuestion && /\b(healthy|saudavel|saludable)\b/.test(t)) {
+    const food = findFood(t);
+    if (!food) return done(fin(T.unknownContent));
+    const health = foodHealth(food);
+    if (health?.category === 'watch' && health.alternative) {
+      return done(fin(T.healthWatch(food.name, health.alternative.name)));
+    }
+    return done(fin(T.healthHealthy(food.name)));
   }
 
   // Content question: "how much protein is in a glass of milk?" — does not log
