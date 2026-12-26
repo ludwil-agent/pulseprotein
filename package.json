@@ -1,0 +1,24 @@
+{
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "description": "PulseProtein \u2014 protein, calorie and water goals with Mimi, the little glass heart that fills up as you eat. English first, Portuguese and Spanish included.",
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.4.1",
+    "vite": "^6.3.5"
+  },
+  "name": "pulseprotein",
+  "private": true,
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite",
+    "preview": "vite preview",
+    "server": "node server/index.mjs",
+    "start": "npm run build && node server/index.mjs",
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "license": "SEE LICENSE IN LICENSE"
+}
