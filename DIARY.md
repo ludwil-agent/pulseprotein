@@ -1,5 +1,28 @@
 # PulseProtein — project diary
 
+## 2026-12-26 — faithful screens rebuild 💚
+
+Wilson reviewed the first build against his original app's screens and asked
+for it exactly the same. Rebuilt screen by screen:
+
+- **Welcome screen first**, exactly like the mobile app: PULSEPROTEIN /
+  SMART NUTRITION top-left, "Welcome!" pill top-right, big neon heart,
+  "Hi! I'm Mimi 💚", "Your smart protein nutrition assistant." and the three
+  stacked rows Monitor / Reach / Evolve. Explore and goal setup below.
+- **Dialogue Center** exactly like the mobile screen: SYSTEM ACTIVE,
+  SECURE BIOMETRIC CONNECTION, MIMI COGNITIVE BIO-LINK, big heart,
+  MIMI: TUNED IN, wave line, press-and-hold microphone, TYPE A SECURITY
+  QUESTION, and Diary / TALK TO MIMI / Stock at the bottom.
+- **Character redrawn to the original**: pure black background, neon outline
+  heart, hollow "+" eyes (left bigger), faint brow arcs, straight mouth
+  line, neon beauty-mark dot, dark glass with the protein liquid inside.
+  No halo.
+- Dashboard, calendar, meal photo, stock, goals, reminders, weekly report,
+  three-dot menu and every other function kept; English first, EN/PT/ES
+  switcher. Verified with 27 automated tests, simulated clicks through
+  welcome → dashboard → dialogue center → typed log → diary → calendar →
+  photo, and screenshot comparison against the original screens.
+
 ## 2026-12-26 — v0.1.0, born in public 💚
 
 PulseProtein is the open, English-first showcase version of a protein-goal

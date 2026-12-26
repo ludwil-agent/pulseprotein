@@ -45,6 +45,8 @@ function LangSwitch({ lang, onChange }) {
 export default function App() {
   const [state, setState] = useState(loadState);
   const [view, setView] = useState('home');
+  const [entered, setEntered] = useState(false); // welcome screen first, like the mobile app
+  const [setup, setSetup] = useState(false);
   const [menu, setMenu] = useState(false);
   const [msg, setMsg] = useState(null);
   const [input, setInput] = useState('');
@@ -167,22 +169,30 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reminders, profile.sound, profile.voice, lang]);
 
-  const ctx = { state, patch, patchProfile, addLog, addStock, talk, speak, setView, setMsg, user, setUser, today, proteinToday, kcalToday, waterToday, percent, lang, t, fmt };
+  const ctx = { state, patch, patchProfile, addLog, addStock, talk, speak, listen, listening, speaking, msg, setView, setMsg, setMenu, user, setUser, today, proteinToday, kcalToday, waterToday, percent, lang, t, fmt };
 
-  if (!profile.onboarded) return <div className="app"><Onboarding ctx={ctx} first /></div>;
+  const explore = () => {
+    if (!profile.onboarded) {
+      const g = calcGoals({ weight: 80, height: 175, age: 35, sex: 'male', goal: 'gym', activity: 'moderate' });
+      patchProfile({ ...g, onboarded: true });
+    }
+    setEntered(true); setSetup(false); setView('home'); setMsg(t('initialMsg'));
+  };
+  if (!entered && !setup) return <div className="app welcome-app"><Welcome ctx={ctx} onExplore={explore} onSetup={() => setSetup(true)} /></div>;
+  if (!profile.onboarded || setup) return <div className="app"><Onboarding ctx={ctx} first={!profile.onboarded} onDone={() => { setSetup(false); setEntered(true); }} /></div>;
 
   return (
     <div className="app">
-      <header className="topbar">
+      {view !== 'dialogue' && (<header className="topbar">
         <div className="brand">
           <div className="logo">P</div>
-          <div><h1>PulseProtein</h1><small>{t('brandSub')}</small></div>
+          <div><h1>PULSEPROTEIN</h1><small>{t('brandSub')}</small></div>
         </div>
         <div className="top-actions">
           <LangSwitch lang={lang} onChange={(code) => patchProfile({ lang: code })} />
           <button className="dots" aria-label={t('openTabs')} onClick={() => setMenu(true)}>···</button>
         </div>
-      </header>
+      </header>)}
 
       {view === 'home' && (
         <>
@@ -205,37 +215,36 @@ export default function App() {
               <button key={q} className="chip" onClick={() => talk(q)}>{q}</button>
             ))}
           </div>
-
-          <section className="welcome">
-            <h2>{t('welcomeTitle')}</h2>
-            <p className="sub">{t('welcomeSub')}</p>
-            <div className="trio">
-              <div className="card"><h3>{t('monitor')}</h3><p className="sub">{t('monitorSub')}</p></div>
-              <div className="card"><h3>{t('reach')}</h3><p className="sub">{t('reachSub')}</p></div>
-              <div className="card"><h3>{t('evolve')}</h3><p className="sub">{t('evolveSub')}</p></div>
-            </div>
-          </section>
         </>
       )}
 
-      {view !== 'home' && <Screens view={view} ctx={ctx} />}
+      {view === 'dialogue' && <Dialogue ctx={ctx} />}
+      {view !== 'home' && view !== 'dialogue' && <Screens view={view} ctx={ctx} />}
 
       {menu && (
         <div className="menu-overlay" onClick={() => setMenu(false)}>
           <nav className="menu" onClick={(e) => e.stopPropagation()}>
             <h2>{t('allTabs')}</h2>
             {TABS.map(([id, key]) => (
-              <button key={id} onClick={() => { setView(id); setMenu(false); }}>{t(key)}</button>
+              <button key={id} onClick={() => { setView(id === 'chat' ? 'dialogue' : id); setMenu(false); }}>{t(key)}</button>
             ))}
           </nav>
         </div>
       )}
 
-      <form className="talk-bar" onSubmit={(e) => { e.preventDefault(); talk(input); setInput(''); }}>
-        <button type="button" className={`mic ${listening ? 'listening' : ''}`} aria-label={t('micAria')} onClick={listen}>🎤</button>
-        <input value={input} onChange={(e) => setInput(e.target.value)} placeholder={t('talkPlaceholder')} aria-label={t('talkAria')} />
-        <button className="send" type="submit">{t('send')}</button>
-      </form>
+      {(view === 'home' || view === 'dialogue') ? (
+        <nav className="bottom-nav" aria-label="Mimi">
+          <button type="button" className="side-btn" onClick={() => setView('diary')}><span>📓</span>{t('diaryShort')}</button>
+          <button type="button" className="talk-to" onClick={() => setView('dialogue')}><span className="talk-mic">🎤</span>{t('talkToMimi')}</button>
+          <button type="button" className="side-btn" onClick={() => setView('stock')}><span>📦</span>{t('stockShort')}</button>
+        </nav>
+      ) : (
+        <form className="talk-bar" onSubmit={(e) => { e.preventDefault(); talk(input); setInput(''); }}>
+          <button type="button" className={`mic ${listening ? 'listening' : ''}`} aria-label={t('micAria')} onClick={listen}>🎤</button>
+          <input value={input} onChange={(e) => setInput(e.target.value)} placeholder={t('talkPlaceholder')} aria-label={t('talkAria')} />
+          <button className="send" type="submit">{t('send')}</button>
+        </form>
+      )}
     </div>
   );
 }
@@ -264,9 +273,96 @@ function beep() {
   } catch { /* no sound */ }
 }
 
+// Welcome screen — exactly the mobile app's opening: brand top-left,
+// welcome pill top-right, big neon heart, "Hi! I'm Mimi", three stacked rows.
+function Welcome({ ctx, onExplore, onSetup }) {
+  const { t, lang } = ctx;
+  const rows = [
+    ['▣', t('monitor'), t('monitorSub')],
+    ['✓', t('reach'), t('reachSub')],
+    ['↗', t('evolve'), t('evolveSub')],
+  ];
+  return (
+    <section className="welcome-screen">
+      <header className="welcome-top">
+        <div className="brand">
+          <div className="logo">P</div>
+          <div><h1>PULSEPROTEIN</h1><small>{t('brandSub')}</small></div>
+        </div>
+        <div className="welcome-pill"><span className="dot" />{t('welcomePill')}</div>
+      </header>
+      <div className="welcome-lang">
+        <LangSwitch lang={lang} onChange={(code) => ctx.patchProfile({ lang: code })} />
+      </div>
+      <div className="welcome-heart"><Mimi percent={ctx.percent} speaking={ctx.speaking} size={340} /></div>
+      <h2 className="hello">{t('welcomeHello')} <span className="hello-dots">··</span><br />{t('welcomeIm')}<br /><em className="hello-name">{t('welcomeName')} 💚</em></h2>
+      <p className="welcome-sub">{t('welcomeSub')}</p>
+      <div className="welcome-rows">
+        {rows.map(([icon, title, sub]) => (
+          <button key={title} type="button" className="welcome-row" onClick={onExplore}>
+            <span className="row-icon">{icon}</span>
+            <span className="row-text"><b>{title}</b><small>{sub}</small></span>
+          </button>
+        ))}
+      </div>
+      <button type="button" className="btn welcome-enter" onClick={onExplore}>{t('explore')}</button>
+      <button type="button" className="btn secondary" onClick={onSetup}>{t('createGoals')}</button>
+      <p className="sub welcome-note">{t('exploreNote')}</p>
+    </section>
+  );
+}
+
+// Dialogue Center — exactly the mobile screen: SYSTEM ACTIVE, secure
+// biometric connection, cognitive bio-link, big heart, press-and-hold mic,
+// type a security question, Diary / TALK TO MIMI / Stock at the bottom.
+function Dialogue({ ctx }) {
+  const { t } = ctx;
+  const [typing, setTyping] = useState(false);
+  const [text, setText] = useState('');
+  return (
+    <section className="dialogue">
+      <header className="dialogue-top">
+        <button type="button" className="burger" aria-label={t('openTabs')} onClick={() => ctx.setMenu(true)}>☰</button>
+        <div className="dialogue-head">
+          <small>{t('systemActive')}</small>
+          <h2>{t('dialogueTitle')}</h2>
+        </div>
+        <span className="live-dot" aria-hidden="true" />
+      </header>
+      <p className="secure-line"><span className="dot" />{t('secureLink')}</p>
+      <p className="bio-link">{t('bioLink')}</p>
+      <div className="welcome-heart"><Mimi percent={ctx.percent} speaking={ctx.speaking} size={325} /></div>
+      <p className="tuned">{ctx.listening ? t('listeningNow') : t('tunedIn')}</p>
+      <svg className="wave-line" viewBox="0 0 600 24" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 12 Q 75 2 150 12 T 300 12 T 450 12 T 600 12" fill="none" stroke="#39ff6a" strokeWidth="2" />
+      </svg>
+      {ctx.msg && <div className="msg-box dialogue-msg">{ctx.msg}</div>}
+      <button
+        type="button"
+        className={`big-mic ${ctx.listening ? 'listening' : ''}`}
+        aria-label={t('micAria')}
+        onPointerDown={(e) => { e.preventDefault(); ctx.listen(); }}
+        onClick={(e) => e.preventDefault()}
+      >🎤</button>
+      <p className="press-hold">{t('pressHold')}</p>
+      {!typing ? (
+        <button type="button" className="type-security" onClick={() => setTyping(true)}>⌨ {t('typeSecurity')}</button>
+      ) : (
+        <form className="dialogue-type" onSubmit={(e) => { e.preventDefault(); ctx.talk(text); setText(''); }}>
+          <input autoFocus value={text} onChange={(e) => setText(e.target.value)} placeholder={t('talkPlaceholder')} aria-label={t('talkAria')} />
+          <button className="send" type="submit">{t('send')}</button>
+        </form>
+      )}
+      <div className="chat-list dialogue-history">
+        {ctx.state.chat.slice(-6).map((m, i) => <div key={i} className={`bubble ${m.role === 'me' ? 'me' : 'mimi'}`}>{m.text}</div>)}
+      </div>
+    </section>
+  );
+}
+
 // Onboarding: weight/height/age/goal calculating the target. Exploring is
 // open to everyone — no account and nothing to fill in if you just look.
-function Onboarding({ ctx, first }) {
+function Onboarding({ ctx, first, onDone }) {
   const { t, fmt, lang } = ctx;
   const p = ctx.state.profile;
   const [form, setForm] = useState({ name: p.name, weight: p.weight, height: p.height, age: p.age, sex: p.sex, goal: p.goal, activity: p.activity });
@@ -279,8 +375,8 @@ function Onboarding({ ctx, first }) {
         <LangSwitch lang={lang} onChange={(code) => ctx.patchProfile({ lang: code })} />
       </div>
       <div className="welcome">
-        <Mimi percent={70} size={210} />
-        <h2>{t('welcomeTitle')}</h2>
+        <Mimi percent={0} size={210} />
+        <h2 className="hello">{t('welcomeHello')} <span className="hello-dots">··</span><br />{t('welcomeIm')}<br /><em className="hello-name">{t('welcomeName')} 💚</em></h2>
         <p className="sub">{t('onboardSub')}</p>
       </div>
       <div className="card">
@@ -313,7 +409,7 @@ function Onboarding({ ctx, first }) {
         </div>
         <button className="btn" onClick={() => {
           ctx.patchProfile({ ...form, weight: +form.weight, height: +form.height, age: +form.age, ...goals, onboarded: true });
-          ctx.setView('home');
+          ctx.setView('home'); onDone?.();
           ctx.setMsg(t('readyMsg', { name: form.name ? `, ${form.name}` : '', goal: fmt(goals.proteinGoal) }));
         }}>{first ? t('enterTalk') : t('saveBack')}</button>
         {first && (
@@ -321,7 +417,7 @@ function Onboarding({ ctx, first }) {
             <button className="btn secondary" style={{ marginTop: 10 }} onClick={() => {
               const g = calcGoals({ weight: 80, height: 175, age: 35, sex: 'male', goal: 'gym', activity: 'moderate' });
               ctx.patchProfile({ ...g, onboarded: true });
-              ctx.setView('home');
+              ctx.setView('home'); onDone?.();
               ctx.setMsg(t('initialMsg'));
             }}>{t('explore')}</button>
             <p className="sub" style={{ textAlign: 'center' }}>{t('exploreNote')}</p>
@@ -349,7 +445,7 @@ function Screens({ view, ctx }) {
     meals: <Meals ctx={ctx} />, photo: <Photo ctx={ctx} />, stock: <Stock ctx={ctx} />,
     goals: <Goals ctx={ctx} />, calendar: <Calendar ctx={ctx} />, reminders: <Reminders ctx={ctx} />,
     weekly: <WeeklyReport ctx={ctx} />, weightgoal: <Onboarding ctx={ctx} />,
-    chat: <Chat ctx={ctx} />, subscription: <Subscription ctx={ctx} />, login: <Login ctx={ctx} />,
+    chat: <Dialogue ctx={ctx} />, subscription: <Subscription ctx={ctx} />, login: <Login ctx={ctx} />,
     mealplan: <AiPlan ctx={ctx} kind="mealplan" />, recipes: <AiPlan ctx={ctx} kind="recipe" />,
     reports: <Reports ctx={ctx} />, achievements: <Achievements ctx={ctx} />, diary: <Diary ctx={ctx} />,
     education: <Education ctx={ctx} />, profile: <Profile ctx={ctx} />, settings: <Settings ctx={ctx} />,
