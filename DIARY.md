@@ -31,3 +31,10 @@ What shipped in v0.1.0:
 
 Next, guided by feedback: real-device voice testing, meal-photo AI with a
 real key, accounts/sync hosting, and whatever testers ask for most.
+
+## 2026-12-26 — Published ✅
+- Public repo: https://github.com/ludwil-agent/pulseprotein
+- Live demo (GitHub Pages, gh-pages branch): https://ludwil-agent.github.io/pulseprotein/ — verified HTTP 200, assets loading, no old branding in the live bundle.
+- Tests: 27/27 automated (brain + i18n parity) and 27/27 simulated-click UI checks (explore mode, EN/PT/ES switching, logging by talking, water chip, meals, calendar, subscription honesty, photo screen, feedback link, persistence).
+- Secret/personal-data scan clean before publishing; commit author uses GitHub noreply email.
+- Showcase texts ready for AI Lounge, Product Hunt, Indie Hackers, Dev.to, Reddit and X.
