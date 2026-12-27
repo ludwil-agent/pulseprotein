@@ -248,3 +248,23 @@ test('every reply ends with an ear-pull or congratulations', () => {
   const hit = mimiReply('hi', state({ proteinToday: 200 }));
   assert.match(hit.reply, /goal hit/i);
 });
+
+test('calorie counter: balance, near/over warning, eggs past 100% (Ilia)', async () => {
+  const { calorieBalance } = await import('../src/mimi.js');
+  assert.deepEqual(
+    (({ remaining, over, status }) => ({ remaining, over, status }))(
+      calorieBalance({ kcalToday: 500, kcalGoal: 2000, proteinToday: 50, proteinGoal: 140 })),
+    { remaining: 1500, over: 0, status: 'ok' });
+  assert.equal(calorieBalance({ kcalToday: 1800, kcalGoal: 2000 }).status, 'near');
+  assert.equal(calorieBalance({ kcalToday: 2150, kcalGoal: 2000 }).status, 'over');
+  assert.equal(calorieBalance({ kcalToday: 2150, kcalGoal: 2000 }).over, 150);
+  assert.equal(calorieBalance({ kcalToday: 900, kcalGoal: 2000, proteinToday: 160, proteinGoal: 140 }).status, 'protein-done');
+  // Too many eggs: protein already past goal, calories keep counting and Mimi says so
+  const r = mimiReply('I ate 10 eggs', state({ proteinToday: 150, proteinGoal: 140, kcalToday: 1900, kcalGoal: 2000 }));
+  assert.match(r.reply, /Calorie counter: 2615 of 2000 kcal — 615 kcal over/);
+  assert.match(r.reply, /Protein past 100% still adds calories/);
+  const q = mimiReply('How many calories today?', state({ kcalToday: 500, kcalGoal: 2000 }));
+  assert.match(q.reply, /1500 kcal left today/);
+  const pt = mimiReply('comi 2 ovos', state({ proteinToday: 150, proteinGoal: 140, kcalToday: 900, kcalGoal: 2000 }), 'pt');
+  assert.match(pt.reply, /Contador de calorias/);
+});

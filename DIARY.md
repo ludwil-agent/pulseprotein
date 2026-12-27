@@ -115,3 +115,15 @@ real key, accounts/sync hosting, and whatever testers ask for most.
   cheese, rice and beans) now log as one food.
 - Same 1,118-item base applied to the private Brazilian counterpart and
   packaged for its mobile app. Version 0.4.0. License/NOTICE unchanged.
+
+## 2026-12-27 — Calorie counter balance (Ilia Gagloev's suggestion) ✅
+- Ilia pointed out on AI Lounge that eating too many eggs passes 100% of
+  the protein goal while calories keep adding up. Now the home screen
+  shows the calorie balance ("🔥 X kcal left today", near-goal and
+  over-goal warnings, and "protein goal reached · X kcal left — extra
+  bites only add calories"), Mimi warns in conversation when protein is
+  past 100% and calories keep counting, and "How many calories today?"
+  answers with the balance in EN/PT/ES.
+- Same counter applied to the private Brazilian counterpart (web) and
+  specified for its mobile app, per Wilson's rule: protein-app changes
+  go to all of them. Tests: 37/37. Version 0.5.0. License/NOTICE unchanged.

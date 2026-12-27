@@ -399,6 +399,46 @@ function langOf(lang) {
   return PHRASES[lang] ? lang : 'en';
 }
 
+/**
+ * Calorie balance for the day (Ilia Gagloev's suggestion, 2026-12-27):
+ * protein can pass 100% — too many eggs, say — while calories keep adding
+ * up. Returns remaining/over kcal, % of goal and a status the screen and
+ * Mimi use to warn gently: 'over' | 'near' (>=85% of kcal goal) |
+ * 'protein-done' (protein goal hit, calories still fine) | 'ok' | 'no-goal'.
+ */
+export function calorieBalance(state = {}) {
+  const kcalToday = Math.round(Number(state?.kcalToday) || 0);
+  const kcalGoal = Math.round(Number(state?.kcalGoal) || 0);
+  const proteinToday = Number(state?.proteinToday) || 0;
+  const proteinGoal = Number(state?.proteinGoal) || 0;
+  if (kcalGoal <= 0) return { kcalToday, kcalGoal, remaining: null, over: 0, pct: null, status: 'no-goal' };
+  const remaining = kcalGoal - kcalToday;
+  const pct = Math.round((kcalToday / kcalGoal) * 100);
+  const status = remaining < 0 ? 'over'
+    : pct >= 85 ? 'near'
+    : proteinGoal > 0 && proteinToday >= proteinGoal ? 'protein-done'
+    : 'ok';
+  return { kcalToday, kcalGoal, remaining, over: Math.max(0, -remaining), pct, status };
+}
+
+const CALORIE_NOTE = {
+  en: {
+    over: (b) => `Calorie counter: ${b.kcalToday} of ${b.kcalGoal} kcal — ${b.over} kcal over today's goal, so go light from here. Protein past 100% still adds calories!`,
+    near: (b) => `Calorie counter: ${b.kcalToday} of ${b.kcalGoal} kcal — only ${b.remaining} kcal left today, choose the next bites with care.`,
+    done: (b) => `Calorie counter: ${b.kcalToday} of ${b.kcalGoal} kcal, ${b.remaining} kcal left — protein goal is done, so extra bites only add calories now.`,
+  },
+  pt: {
+    over: (b) => `Contador de calorias: ${b.kcalToday} de ${b.kcalGoal} kcal — ${b.over} kcal acima da meta de hoje, então vai de leve daqui pra frente. Proteína acima de 100% continua somando caloria!`,
+    near: (b) => `Contador de calorias: ${b.kcalToday} de ${b.kcalGoal} kcal — só faltam ${b.remaining} kcal hoje, escolhe as próximas mordidas com carinho.`,
+    done: (b) => `Contador de calorias: ${b.kcalToday} de ${b.kcalGoal} kcal, faltam ${b.remaining} kcal — a meta de proteína já foi, então mordida extra agora só soma caloria.`,
+  },
+  es: {
+    over: (b) => `Contador de calorías: ${b.kcalToday} de ${b.kcalGoal} kcal — ${b.over} kcal por encima de la meta de hoy, así que ve ligero desde aquí. ¡La proteína por encima del 100% sigue sumando calorías!`,
+    near: (b) => `Contador de calorías: ${b.kcalToday} de ${b.kcalGoal} kcal — solo quedan ${b.remaining} kcal hoy, elige los próximos bocados con cuidado.`,
+    done: (b) => `Contador de calorías: ${b.kcalToday} de ${b.kcalGoal} kcal, quedan ${b.remaining} kcal — la meta de proteína ya está, así que un bocado extra ahora solo suma calorías.`,
+  },
+};
+
 function pick(phrases, replyCount) {
   const i = ((replyCount ?? 0) % phrases.length + phrases.length) % phrases.length;
   return phrases[i];
@@ -420,9 +460,14 @@ export function finishReply(text, state = {}, lang = 'en') {
   } else {
     ending = pick(p.noGoal, state?.replyCount)();
   }
+  const balance = calorieBalance(state);
+  const note = balance.status === 'over' ? CALORIE_NOTE[langOf(lang)].over(balance)
+    : balance.status === 'near' ? CALORIE_NOTE[langOf(lang)].near(balance)
+    : balance.status === 'protein-done' ? CALORIE_NOTE[langOf(lang)].done(balance)
+    : '';
   const base = String(text ?? '').trim();
-  if (!base) return ending;
-  return `${base}${/[.!?…]$/.test(base) ? '' : '.'} ${ending}`;
+  const withEnding = !base ? ending : `${base}${/[.!?…]$/.test(base) ? '' : '.'} ${ending}`;
+  return note ? `${withEnding} ${note}` : withEnding;
 }
 
 // ---------------------------------------------------------------------------
@@ -656,6 +701,7 @@ export function mimiReply(text, state = {}, lang = 'en') {
     proteinToday: Number(state?.proteinToday) || 0,
     proteinGoal: Number(state?.proteinGoal) || 0,
     kcalToday: Number(state?.kcalToday) || 0,
+    kcalGoal: Number(state?.kcalGoal) || 0,
     waterToday: Number(state?.waterToday) || 0,
     waterGoal: Number(state?.waterGoal) || 0,
     stock: Array.isArray(state?.stock) ? state.stock : [],
@@ -679,8 +725,8 @@ export function mimiReply(text, state = {}, lang = 'en') {
       stockEmpty: 'Your stock is empty for now. When you buy chicken, eggs or milk, tell me "I bought..." and I will keep it here for you!',
       stockList: (items, total) => `In your stock you have: ${items}. All together, that is ${total}g of protein waiting to become a meal!`,
       stockItem: (name, protein) => `${name} (${protein}g of protein)`,
-      goalQ: (today, goal, pct, kcal) => goal > 0
-        ? `Today you have logged ${today}g of protein out of a ${goal}g goal (${pct}%) and ${kcal} kcal.`
+      goalQ: (today, goal, pct, kcal, kcalLeft) => goal > 0
+        ? `Today you have logged ${today}g of protein out of a ${goal}g goal (${pct}%) and ${kcal} kcal${kcalLeft != null ? (kcalLeft >= 0 ? ` — ${kcalLeft} kcal left today` : ` — ${-kcalLeft} kcal over today's goal`) : ''}.`
         : `Today you have logged ${today}g of protein and ${kcal} kcal.`,
       negation: 'Got it, nothing logged then! No rush: when you eat, tell me and I will note it right away.',
       future: 'Deal! When you actually eat, let me know and I will log it and fill my little heart right away.',
@@ -702,8 +748,8 @@ export function mimiReply(text, state = {}, lang = 'en') {
       stockEmpty: 'Seu estoque tá vazio por enquanto. Quando comprar frango, ovos ou leite, me fala "comprei..." que eu guardo aqui pra você!',
       stockList: (items, total) => `No seu estoque tem: ${items}. Somando tudo, são ${total}g de proteína esperando pra virar refeição!`,
       stockItem: (name, protein) => `${name} (${protein}g de proteína)`,
-      goalQ: (today, goal, pct, kcal) => goal > 0
-        ? `Hoje você já registrou ${today}g de proteína de uma meta de ${goal}g (${pct}%) e ${kcal} kcal.`
+      goalQ: (today, goal, pct, kcal, kcalLeft) => goal > 0
+        ? `Hoje você já registrou ${today}g de proteína de uma meta de ${goal}g (${pct}%) e ${kcal} kcal${kcalLeft != null ? (kcalLeft >= 0 ? ` — faltam ${kcalLeft} kcal hoje` : ` — ${-kcalLeft} kcal acima da meta de hoje`) : ''}.`
         : `Hoje você já registrou ${today}g de proteína e ${kcal} kcal.`,
       negation: 'Entendi, nada registrado então! Sem pressa: quando comer, me conta que eu anoto na hora.',
       future: 'Combinado! Quando comer de verdade, me avisa que eu registro e encho meu coraçãozinho na hora.',
@@ -725,8 +771,8 @@ export function mimiReply(text, state = {}, lang = 'en') {
       stockEmpty: 'Tu despensa está vacía por ahora. Cuando compres pollo, huevos o leche, dime "compré..." y lo guardo aquí para ti.',
       stockList: (items, total) => `En tu despensa tienes: ${items}. Sumando todo, son ${total}g de proteína esperando volverse comida.`,
       stockItem: (name, protein) => `${name} (${protein}g de proteína)`,
-      goalQ: (today, goal, pct, kcal) => goal > 0
-        ? `Hoy ya registraste ${today}g de proteína de una meta de ${goal}g (${pct}%) y ${kcal} kcal.`
+      goalQ: (today, goal, pct, kcal, kcalLeft) => goal > 0
+        ? `Hoy ya registraste ${today}g de proteína de una meta de ${goal}g (${pct}%) y ${kcal} kcal${kcalLeft != null ? (kcalLeft >= 0 ? ` — quedan ${kcalLeft} kcal hoy` : ` — ${-kcalLeft} kcal por encima de la meta de hoy`) : ''}.`
         : `Hoy ya registraste ${today}g de proteína y ${kcal} kcal.`,
       negation: 'Entendido, nada registrado entonces. Sin prisa: cuando comas, cuéntame y lo anoto al instante.',
       future: '¡Trato hecho! Cuando comas de verdad, avísame y lo registro y lleno mi corazoncito al instante.',
@@ -768,7 +814,7 @@ export function mimiReply(text, state = {}, lang = 'en') {
     /\bproteinas?\s+(tem|tiene)\b/.test(t) ||
     /\bprotein\s+(is\s+)?in\b/.test(t);
   const asksKcalContent =
-    (/\bhow many (calories|kcal)\b/.test(t)) ||
+    (/\bhow many (calories|kcal)\b/.test(t) && !/\b(today|so far|left)\b/.test(t)) ||
     (/\bquant[ao]s?\s+(?:de\s+)?(calorias|kcal)\b/.test(t) && /\b(tem|possui|contem)\b/.test(t)) ||
     /\b(calorias|kcal)\s+(tem|tiene)\b/.test(t);
   if (asksProteinContent || asksKcalContent) {
@@ -806,7 +852,7 @@ export function mimiReply(text, state = {}, lang = 'en') {
     (/\bquant[ao]s?\s+(?:de\s+)?(calorias|kcal)\b/.test(t) && /\b(hoje|ja)\b/.test(t));
   if (asksGoal || asksKcalToday) {
     const pct = s.proteinGoal > 0 ? Math.min(100, Math.round((s.proteinToday / s.proteinGoal) * 100)) : 0;
-    return done(fin(T.goalQ(fmt(s.proteinToday, lang), s.proteinGoal > 0 ? fmt(s.proteinGoal, lang) : 0, pct, fmtInt(s.kcalToday))));
+    return done(fin(T.goalQ(fmt(s.proteinToday, lang), s.proteinGoal > 0 ? fmt(s.proteinGoal, lang) : 0, pct, fmtInt(s.kcalToday), calorieBalance(s).remaining)));
   }
 
   // What to eat / suggestion
@@ -845,7 +891,8 @@ export function mimiReply(text, state = {}, lang = 'en') {
   if (actions.length > 0) {
     const logs = actions.filter((a) => a.type === 'log');
     if (logs.length > 1) sentences.push(SAY[lang].totalBatch(fmt(proteinAdded, lang)));
-    const effective = { ...s, proteinToday: s.proteinToday + proteinAdded };
+    const kcalAdded = logs.reduce((sum, a) => sum + (a.kcal || 0), 0);
+    const effective = { ...s, proteinToday: s.proteinToday + proteinAdded, kcalToday: s.kcalToday + kcalAdded };
     return done(finishReply(sentences.join(' '), effective, lang), actions);
   }
 

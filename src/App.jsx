@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Mimi from './Mimi.jsx';
 import { api, getToken, setToken } from './api.js';
-import { mimiReply, calcGoals, estimateFood } from './mimi.js';
+import { mimiReply, calcGoals, estimateFood, calorieBalance } from './mimi.js';
 import { LANGS, LOCALES, tr } from './i18n.js';
 
 const LS = 'pulseprotein-state-v1';
@@ -202,6 +202,13 @@ export default function App() {
             <Metric label={t('metricWater')} value={`${fmtL(waterToday)}L`} goal={`${t('goalWord')} ${fmtL(profile.waterGoal)}L`} pct={(waterToday / profile.waterGoal) * 100} />
             <Metric label={t('metricProgress')} value={`${Math.round(percent)}%`} goal={t('ofTheDay')} pct={percent} />
           </section>
+          {(() => { const b = calorieBalance(mimiState); return b.remaining != null && (
+            <div className={`kcal-balance ${b.status}`} role="status">
+              {b.status === 'over' ? t('kcalOver', { over: fmt(b.over) })
+                : b.status === 'near' ? t('kcalNear', { left: fmt(b.remaining) })
+                : b.status === 'protein-done' ? t('kcalProteinDone', { left: fmt(b.remaining) })
+                : t('kcalLeft', { left: fmt(b.remaining) })}
+            </div>); })()}
 
           <section className="mimi-stage">
             <Mimi percent={percent} speaking={speaking} size={330} />

@@ -292,3 +292,8 @@ body { background: #000; }
 .dialogue { padding-bottom: 40px; }
 .secure-line { margin-top: 30px; }
 .press-hold { margin: 24px 0 20px; }
+
+/* calorie balance banner (Ilia's suggestion) */
+.kcal-balance { margin: 8px 0 2px; padding: 9px 12px; border-radius: 14px; text-align: center; font-size: 13px; font-weight: 700; color: var(--neon2); border: 1px solid rgba(25,240,124,.45); background: rgba(4,30,16,.55); }
+.kcal-balance.near, .kcal-balance.protein-done { color: #ffd166; border-color: rgba(255,209,102,.55); }
+.kcal-balance.over { color: #ff8fa3; border-color: rgba(255,143,163,.6); }
