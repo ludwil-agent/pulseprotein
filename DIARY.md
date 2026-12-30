@@ -127,3 +127,5 @@ real key, accounts/sync hosting, and whatever testers ask for most.
 - Same counter applied to the private Brazilian counterpart (web) and
   specified for its mobile app, per Wilson's rule: protein-app changes
   go to all of them. Tests: 37/37. Version 0.5.0. License/NOTICE unchanged.
+
+- 2026-12-30: Added discreet "💚 Support the creator" button linking to https://ko-fi.com/ludwilunity (approved by Wilson; voluntary support, PayPal via Ko-fi).

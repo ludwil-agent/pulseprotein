@@ -32,6 +32,18 @@ const TABS = [
   ['profile', 'tab_profile'], ['settings', 'tab_settings'], ['help', 'tab_help'],
 ];
 
+
+// Support button (Ko-fi, approved by Wilson 2026-12-30)
+function SupportButton({ lang }) {
+  const label = lang === 'pt' ? '💚 Apoiar o criador' : lang === 'es' ? '💚 Apoyar al creador' : '💚 Support the creator';
+  return (
+    <a href="https://ko-fi.com/ludwilunity" target="_blank" rel="noopener"
+      style={{ position: 'fixed', right: 12, bottom: 12, zIndex: 90, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 999, background: 'rgba(3,19,10,.94)', color: '#d8ffe9', border: '1.5px solid rgba(80,220,170,.8)', font: '700 13.5px/1 system-ui,sans-serif', textDecoration: 'none', boxShadow: '0 6px 18px rgba(0,0,0,.35)', opacity: 0.94 }}>
+      {label}
+    </a>
+  );
+}
+
 function LangSwitch({ lang, onChange }) {
   return (
     <div className="lang-switch" role="group" aria-label="Language">
@@ -178,8 +190,8 @@ export default function App() {
     }
     setEntered(true); setSetup(false); setView('home'); setMsg(t('initialMsg'));
   };
-  if (!entered && !setup) return <div className="app welcome-app"><Welcome ctx={ctx} onExplore={explore} onSetup={() => setSetup(true)} /></div>;
-  if (!profile.onboarded || setup) return <div className="app"><Onboarding ctx={ctx} first={!profile.onboarded} onDone={() => { setSetup(false); setEntered(true); }} /></div>;
+  if (!entered && !setup) return <div className="app welcome-app"><Welcome ctx={ctx} onExplore={explore} onSetup={() => setSetup(true)} /><SupportButton lang={lang} /></div>;
+  if (!profile.onboarded || setup) return <div className="app"><Onboarding ctx={ctx} first={!profile.onboarded} onDone={() => { setSetup(false); setEntered(true); }} /><SupportButton lang={lang} /></div>;
 
   return (
     <div className="app">
@@ -227,6 +239,7 @@ export default function App() {
 
       {view === 'dialogue' && <Dialogue ctx={ctx} />}
       {view !== 'home' && view !== 'dialogue' && <Screens view={view} ctx={ctx} />}
+      <SupportButton lang={lang} />
 
       {menu && (
         <div className="menu-overlay" onClick={() => setMenu(false)}>
